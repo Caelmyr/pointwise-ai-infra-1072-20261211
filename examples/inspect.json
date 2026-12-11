@@ -1,0 +1,5 @@
+{"shards": [{"key":"press-2-midnight", "rows":[
+  {"capture":"midnight-a","i":2,"q":0,"turn":0,"weight":1,"state":"train","generation":"bearing-v2"},
+  {"capture":"midnight-b","i":4,"q":0,"turn":0,"weight":2,"state":"train","generation":"bearing-v2"},
+  {"capture":"midnight-c","i":0,"q":0,"turn":0,"weight":0,"state":"pad","generation":"bearing-v2"}
+]}]}
