@@ -14,8 +14,27 @@
 
 `qualify` 接收 `candidate` 与 `witnesses`，`witness-range` 根据同一材料给出系数区间。`head-bundle` 接收 `heads`，`import-head-bundle` 收到 `bundle` 后按内容核对再整体写入。`tablet-preflight` 可用 `head`、`bits`、`accumulator_bits`、`maximum_error` 及 `witnesses` 复现旧平板显示的定点得分。`tablet-image` 用 `min_bits` 和 `max_bits` 查找能够通过现有复听的精度。
 
+## 校准与发布
+
+`coherent-fit` 收 `shards` 和 `generation`。只归约该采集代的 `train` 记录；`pad`、`witness` 与其他采集代不参与。分片按既有 `Shipment` 合约合并，逐字段相同的重送只计一次，冲突仍报错。本机 I/Q 按 `turn` 逆时针旋转 0/90/180/270 度后：
+
+- 权重 `weight` 是有效权重总和；
+- 两轴和 `i_sum`、`q_sum` 是各轴加权和；
+- 能量 `power` 是加权原始能量 `i²+q²` 之和；
+- 系数分子 `numerator = i_sum² + q_sum²`，分母 `denominator = weight × power`，`gain` 为约分后的精确有理数字符串。
+
+无有效记录时 `state` 为 `empty`，总能量为零时为 `quiet`，两者 `gain` 均为 `null`；正能量的完全抵消是合法的 `gain` `"0"`。`fingerprint` 只覆盖参与归约的记录。
+
+`publish` 收 `release`、`generation`、`shards`、完整 `witnesses`，可选 `head`（默认等于 `release`）和 `threshold`。服务端用上述归约得到 `gain`，构造不可变候选头，再用既有 `qualify` 逐帧复听全体 witness。全部通过时写入并激活该头，回执带候选头、证据摘要和拟合明细；复听为空或未通过时回执 `refused`，活动头、本地长片槽与复听队列均不变。
+
+同一 `release` 的重试返回首次决定，不重复占槽或生成复听单。同一 `release` 若 `shards` 归约结果、`witnesses`、`generation`、候选头名或阈值有实质冲突，返回校验错误。`release` 按标识读回已记录决定，`releases` 列出全部发布决定。
+
 ## 筛检与交接
 
 `short` 收 `sample`；`simulate` 收 `samples` 与可选 `head`。`screen-tray` 收 `clips`，每个含 `clip` 和完整 `samples`。这些入口使用调用内的帧历史。
 
-`begin` 收 `clip`、`sample`，可占用设备唯一长片缓存。`continue` 收对应 `clip`、严格递增的 `frame` 和 `sample`，可带 `final`。`relay` 将当前未完片段移到中央队列。如果新长片到达时槽位已占用，工作台会为它建从首帧起的复听单。`ticket` 按 `clip` 取中央凭单及冻结头。`register-review` 提供凭单的 `referral`、`ticket` 和从 `start_frame` 起完整顺序的 `frames`（含 `frame`、`sample`）。中央结果从指定头与前帧边界重算，存入台账。同一凭单重送相同结果安全。`review` 按 `ticket` 读结果，`station-board` 查看本地占位、待办、已回结果。
+`begin` 收 `clip`、`sample`，可占用设备唯一长片缓存。`continue` 收对应 `clip`、严格递增的 `frame` 和 `sample`，可带 `final`。长片在启动时冻结模型记录；之后的活动头切换、流程重启或同一发布重试都不改变下一帧和头身份。`relay` 将当前未完片段移到中央队列。
+
+槽位被占用时新长片到达，工作台执行 `newest-takes-slot` 策略：在位长片保留本地槽并按冻结原头继续；新长片首帧转中央复听，交接单带原头记录、`start_frame` 与前一读数。回执的 `local` 与 `central` 分别写明两条片段的实际去向。新长片随后也可作为完整短片用新头执行。`continue-conflict` 收 `clip`、`sample`，用于值守台显式记录这一冲突班次的去向而不必先尝试 `begin`。
+
+`ticket` 按 `clip` 取中央凭单及冻结头。`register-review` 提供凭单的 `referral`、`ticket` 和从 `start_frame` 起完整顺序的 `frames`（含 `frame`、`sample`）。中央结果从指定头与前帧边界重算，存入台账。同一凭单重送相同结果安全。`review` 按 `ticket` 读结果，`station-board` 查看本地占位、待办、已回结果。

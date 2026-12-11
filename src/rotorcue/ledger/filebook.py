@@ -22,7 +22,7 @@ def dump(value):
 
 
 def empty_station():
-    return {'heads': {}, 'active': None, 'live': None, 'relayed': []}
+    return {'heads': {}, 'active': None, 'live': None, 'relayed': [], 'releases': {}}
 
 
 class Book:

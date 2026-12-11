@@ -3,8 +3,9 @@ from ..checks import disagreement, joint_band, margins, qualify, smallest_tablet
 from ..heads import accept_head_bundle, activate, add_head, cards, compare, exact, inventory, load_head, proof_of_card, read_head_bundle
 from ..intake import Shipment, docket, get, pickup, revised
 from ..ledger import check_links, durability, recent_actions, reviews_for, snapshot, station_board
-from ..phasor import change_window, check_recorder, compare_reports, detail, energy_bands, inspect, local_gain, predict_loss, residual_table
-from ..radio import backlog, batch_screen, begin, compare_return, double_read, proceed, reconcile, relay, review_scope, short, simulate, ticket
+from ..phasor import change_window, check_recorder, coherent_fit, compare_reports, detail, energy_bands, inspect, local_gain, predict_loss, residual_table
+from ..radio import backlog, batch_screen, begin, compare_return, continue_conflict, double_read, proceed, reconcile, relay, review_scope, short, simulate, ticket
+from ..release import list_releases, publish, read_release
 
 
 class Desk:
@@ -45,6 +46,7 @@ def _activate_reviewed(state, body):
 STATIC = {
     'inspect': lambda b: {'files': inspect(get(b, 'shards'))},
     'local-fit': lambda b: {'gain': str(local_gain(get(b, 'shards')))},
+    'coherent-fit': lambda b: coherent_fit(b['shards'], b['generation']),
     'file-detail': lambda b: detail(b['shards'], b['file'], b['generation']),
     'file-residuals': lambda b: residual_table(b['shards'], b['file'], b['generation'], b['limit']),
     'compare-recorders': lambda b: compare_reports(b['shards'], b['first'], b['second'], b['generation']),
@@ -81,14 +83,18 @@ READS = {
     'review-compare': compare_return,
     'review-queue': lambda s, b: review_scope(s, b.get('head'), b.get('first', 0), b.get('limit', 25)),
     'backlog': lambda s, b: backlog(s, b.get('head')),
+    'release': read_release,
+    'releases': lambda s, b: list_releases(s),
 }
 WRITES = {
     'import-head-bundle': lambda s, b: accept_head_bundle(s, b['bundle']),
     'install': add_head,
     'activate-reviewed': _activate_reviewed,
     'activate': lambda s, b: activate(s, b['head']),
+    'publish': publish,
     'begin': begin,
     'continue': lambda s, b: proceed(s, b),
+    'continue-conflict': continue_conflict,
     'relay': lambda s, b: relay(s),
 }
 JOURNAL = {

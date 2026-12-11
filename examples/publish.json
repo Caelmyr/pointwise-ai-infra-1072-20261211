@@ -1,0 +1,26 @@
+{
+  "release": "press-2-gain-2026-12-11",
+  "generation": "bearing-v2",
+  "head": "press-2-cal",
+  "threshold": "6",
+  "shards": [
+    {
+      "key": "press-2-midnight-a",
+      "rows": [
+        {"capture": "midnight-a", "i": 2, "q": 1, "turn": 0, "weight": 1, "state": "train", "generation": "bearing-v2"},
+        {"capture": "midnight-b", "i": 2, "q": 1, "turn": 0, "weight": 1, "state": "train", "generation": "bearing-v2"}
+      ]
+    },
+    {
+      "key": "press-2-midnight-b",
+      "rows": [
+        {"capture": "midnight-b", "i": 2, "q": 1, "turn": 0, "weight": 1, "state": "train", "generation": "bearing-v2"},
+        {"capture": "midnight-pad", "i": 0, "q": 0, "turn": 0, "weight": 0, "state": "pad", "generation": "bearing-v2"},
+        {"capture": "midnight-held", "i": 900, "q": 900, "turn": 0, "weight": 1, "state": "witness", "generation": "bearing-v2"}
+      ]
+    }
+  ],
+  "witnesses": [
+    {"clip": "quiet-control", "samples": [4, 8], "expected": ["4", "12"], "tolerance": "0"}
+  ]
+}
